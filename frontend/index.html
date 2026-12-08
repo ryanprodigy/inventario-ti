@@ -79,13 +79,20 @@
   </section>
 </main>
 
-<footer>Inventário de TI — Python · Automação · Banco de Dados · Ryan Araújo · API em <code id="api-url">http://localhost:8000/docs</code></footer>
+<footer>Inventário de TI — Python · Automação · Banco de Dados · Ryan Araújo · API em <code id="api-url">/docs</code></footer>
 
 <script src="config.js"></script>
 <script>
 // URL da API: vem de frontend/config.js (window.API_URL).
-// Sem config.js, ou com ele apontando para localhost, usa http://localhost:8000.
-const API = (window.API_URL || "http://localhost:8000").replace(/\/$/, "");
+// - window.API_URL com valor (ex: "https://sua-api.exemplo.com") -> usa ele.
+// - Na Vercel, API_URL é "" e a página está num host http(s) que não é
+//   localhost -> usa "" (URLs relativas, mesmo domínio, /api/*).
+// - Local (arquivo ou localhost) -> http://localhost:8000 (uvicorn).
+const API = (() => {
+  if (typeof window.API_URL === "string" && window.API_URL) return window.API_URL.replace(/\/$/, "");
+  if (window.location.protocol.startsWith("http") && !/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)) return "";
+  return "http://localhost:8000";
+})();
 const BRL = v => (v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -115,7 +122,7 @@ async function carregar() {
       ? parados.map(e => `<tr><td>${esc(e.numero_patrimonio)}</td><td>${esc(e.marca)} ${esc(e.modelo)}</td><td><span class="tag">${esc(e.status)}</span></td></tr>`).join("")
       : `<tr><td colspan="3">Nenhum equipamento parado ou sem responsável. 🎉</td></tr>`;
   } catch (err) {
-    statusEl.textContent = "API offline — confira a URL em frontend/config.js e suba a API com: uvicorn app.main:app --reload (depois rode python seed.py).";
+    statusEl.textContent = "API offline — local: suba a API com uvicorn app.main:app --reload (depois rode python seed.py). Na Vercel: confira a DATABASE_URL nas Environment Variables do projeto.";
     statusEl.classList.add("erro");
     document.querySelectorAll("tbody").forEach(t => t.innerHTML = `<tr><td colspan="5">Sem dados — API offline.</td></tr>`);
   }

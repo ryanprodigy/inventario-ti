@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventário de TI — Python · Automação · Banco de Dados | Ryan Araújo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f4f6f8; color: #1c2530; line-height: 1.5; }
+  header { background: #0f2a43; color: #fff; padding: 28px 20px; }
+  header .wrap, main { max-width: 1080px; margin: 0 auto; }
+  header h1 { font-size: 26px; letter-spacing: -.5px; }
+  header h1 span { color: #4cc2ff; }
+  header p { opacity: .85; margin-top: 6px; max-width: 720px; }
+  .pilares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .pilar { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 12px 14px; }
+  .pilar strong { display: block; font-size: 14px; margin-bottom: 2px; }
+  .pilar small { opacity: .85; font-size: 12.5px; }
+  main { padding: 20px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .card { background: #fff; border: 1px solid #e2e8ef; border-radius: 12px; padding: 16px; }
+  .card .num { font-size: 30px; font-weight: 700; }
+  .card .rotulo { color: #5b6b7c; font-size: 13px; }
+  .card.alerta .num { color: #b3261e; }
+  section { background: #fff; border: 1px solid #e2e8ef; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+  h2 { font-size: 17px; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eef1f4; }
+  th { color: #5b6b7c; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 12px; background: #e8f1f8; }
+  .tag.vencida { background: #fdecea; color: #b3261e; }
+  .tag.urgente { background: #fff3e0; color: #8a5200; }
+  #status { color: #5b6b7c; font-size: 13px; margin-bottom: 12px; }
+  #status.erro { color: #b3261e; }
+  footer { text-align: center; color: #5b6b7c; font-size: 13px; padding: 0 20px 28px; }
+  @media (max-width: 720px) { .pilares, .cards { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Inventário de TI <span>— Python · Automação · Banco de Dados</span></h1>
+    <p>Ryan Araújo · Sistemas de Informação — controle de patrimônio de TI com API, banco SQL e automações diárias.</p>
+    <div class="pilares">
+      <div class="pilar"><strong>🐍 Python</strong><small>Backend FastAPI + scripts de automação separados e testáveis.</small></div>
+      <div class="pilar"><strong>⚙️ Automação</strong><small>Motor diário: alertas de garantia, parados, importação de planilha e relatório mensal.</small></div>
+      <div class="pilar"><strong>🗄️ Banco de Dados</strong><small>PostgreSQL modelado com FKs, constraints, índices e views de dashboard.</small></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p id="status">Carregando dados da API…</p>
+
+  <div class="cards">
+    <div class="card"><div class="num" id="total">—</div><div class="rotulo">Equipamentos</div></div>
+    <div class="card"><div class="num" id="valor">—</div><div class="rotulo">Valor total do patrimônio</div></div>
+    <div class="card alerta"><div class="num" id="garantias">—</div><div class="rotulo">Garantias vencendo (30 dias)</div></div>
+    <div class="card"><div class="num" id="manutencoes">—</div><div class="rotulo">Manutenções abertas</div></div>
+  </div>
+
+  <section>
+    <h2>⚠️ Garantias vencendo</h2>
+    <table><thead><tr><th>Patrimônio</th><th>Equipamento</th><th>Garantia até</th><th>Dias restantes</th></tr></thead>
+    <tbody id="tabela-garantias"><tr><td colspan="4">Carregando…</td></tr></tbody></table>
+  </section>
+
+  <section>
+    <h2>🖥️ Equipamentos</h2>
+    <table><thead><tr><th>Patrimônio</th><th>Tipo</th><th>Marca / Modelo</th><th>Status</th><th>Garantia até</th></tr></thead>
+    <tbody id="tabela-equipamentos"><tr><td colspan="5">Carregando…</td></tr></tbody></table>
+  </section>
+
+  <section>
+    <h2>🔎 Equipamentos parados / sem responsável</h2>
+    <p style="color:#5b6b7c;font-size:13px;margin-bottom:10px">Em estoque há 90+ dias ou em uso sem responsável — mesma regra da automação <code>scripts/verificar_parados.py</code>.</p>
+    <table><thead><tr><th>Patrimônio</th><th>Equipamento</th><th>Status</th></tr></thead>
+    <tbody id="tabela-parados"><tr><td colspan="3">Carregando…</td></tr></tbody></table>
+  </section>
+</main>
+
+<footer>Inventário de TI — Python · Automação · Banco de Dados · Ryan Araújo · API em <code id="api-url">http://localhost:8000/docs</code></footer>
+
+<script src="config.js"></script>
+<script>
+// URL da API: vem de frontend/config.js (window.API_URL).
+// Sem config.js, ou com ele apontando para localhost, usa http://localhost:8000.
+const API = (window.API_URL || "http://localhost:8000").replace(/\/$/, "");
+const BRL = v => (v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function carregar() {
+  const statusEl = document.getElementById("status");
+  try {
+    const [dash, equips, parados] = await Promise.all([
+      fetch(API + "/api/dashboard").then(r => r.json()),
+      fetch(API + "/api/equipamentos").then(r => r.json()),
+      fetch(API + "/api/dashboard/parados").then(r => r.json()),
+    ]);
+    statusEl.textContent = "Dados ao vivo da API FastAPI.";
+    document.getElementById("api-url").textContent = API + "/docs";
+    document.getElementById("total").textContent = dash.total_equipamentos;
+    document.getElementById("valor").textContent = BRL(dash.valor_total_patrimonio);
+    document.getElementById("garantias").textContent = dash.garantias_vencendo_30d;
+    document.getElementById("manutencoes").textContent = dash.manutencoes_abertas;
+
+    document.getElementById("tabela-garantias").innerHTML = dash.garantias_vencendo.length
+      ? dash.garantias_vencendo.map(g => `<tr><td>${esc(g.numero_patrimonio)}</td><td>${esc(g.marca)} ${esc(g.modelo)}</td><td>${esc(g.garantia_ate)}</td><td><span class="tag ${g.dias_restantes < 0 ? "vencida" : g.dias_restantes <= 7 ? "urgente" : ""}">${g.dias_restantes < 0 ? "vencida há " + Math.abs(g.dias_restantes) + "d" : g.dias_restantes + " dias"}</span></td></tr>`).join("")
+      : `<tr><td colspan="4">Nenhuma garantia vencendo nos próximos 30 dias. 🎉</td></tr>`;
+
+    document.getElementById("tabela-equipamentos").innerHTML = equips.map(e =>
+      `<tr><td>${esc(e.numero_patrimonio)}</td><td>${esc(e.tipo)}</td><td>${esc(e.marca)} ${esc(e.modelo)}</td><td><span class="tag">${esc(e.status)}</span></td><td>${esc(e.garantia_ate) || "—"}</td></tr>`).join("");
+
+    document.getElementById("tabela-parados").innerHTML = parados.length
+      ? parados.map(e => `<tr><td>${esc(e.numero_patrimonio)}</td><td>${esc(e.marca)} ${esc(e.modelo)}</td><td><span class="tag">${esc(e.status)}</span></td></tr>`).join("")
+      : `<tr><td colspan="3">Nenhum equipamento parado ou sem responsável. 🎉</td></tr>`;
+  } catch (err) {
+    statusEl.textContent = "API offline — confira a URL em frontend/config.js e suba a API com: uvicorn app.main:app --reload (depois rode python seed.py).";
+    statusEl.classList.add("erro");
+    document.querySelectorAll("tbody").forEach(t => t.innerHTML = `<tr><td colspan="5">Sem dados — API offline.</td></tr>`);
+  }
+}
+carregar();
+</script>
+</body>
+</html>

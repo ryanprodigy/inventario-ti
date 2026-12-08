@@ -1,12 +1,15 @@
 // config.js — para onde o dashboard aponta.
 //
-// COMO APONTAR PARA A API EM PRODUÇÃO:
-//   1. Faça o deploy da API no Render (veja o README, seção
-//      "Como deixar funcional online (portfólio)") e copie a URL,
-//      por exemplo: https://inventario-ti-api.onrender.com
-//   2. Troque a linha abaixo por essa URL (sem barra no final).
-//   3. Faça o deploy do frontend na Vercel apontando para a pasta frontend/.
+// NA VERCEL (um projeto só, sem cartão): a API vive no MESMO domínio,
+// em /api/* (vercel.json reescreve /api/* para a função api/index.py).
+// Por isso window.API_URL fica "" (vazio): o dashboard usa URLs
+// relativas — /api/dashboard, /api/equipamentos etc. — e não depende
+// de nenhuma URL externa. Não precisa trocar nada para subir.
 //
-// Local (sem trocar nada): o dashboard continua usando http://localhost:8000,
-// ou seja, `uvicorn app.main:app --reload` como antes.
-window.API_URL = window.API_URL || "http://localhost:8000";
+// LOCAL: com o dashboard aberto de arquivo ou em localhost, o
+// frontend/index.html cai para http://localhost:8000 (ou seja,
+// `uvicorn app.main:app --reload` como antes).
+//
+// Para apontar para outra API externa, defina window.API_URL ANTES
+// deste arquivo, ex.: window.API_URL = "https://sua-api.exemplo.com";
+window.API_URL = window.API_URL || "";

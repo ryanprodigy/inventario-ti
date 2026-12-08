@@ -54,6 +54,9 @@ No Windows, use o Agendador de Tarefas com o mesmo comando.
 
 ```
 inventario-ti/
+├── api/
+│   └── index.py         # Entrypoint serverless da Vercel: importa a app FastAPI
+├── vercel.json          # Deploy num projeto só: /api/* -> api/index.py, / -> frontend/
 ├── app/
 │   ├── main.py          # API FastAPI: CRUD + filtros + dashboard
 │   ├── models.py        # Modelos SQLAlchemy (tabelas)
@@ -69,12 +72,13 @@ inventario-ti/
 │   └── exemplo_equipamentos.csv  # ~15 equipamentos para testar a importação
 ├── frontend/
 │   ├── index.html       # Dashboard (consome a API) com os 3 pilares em destaque
-│   ├── config.js        # URL da API: localhost por padrão; troque pela URL do Render
-│   └── vercel.json      # Config do deploy estático na Vercel (root directory: frontend/)
+│   ├── config.js        # URL da API: "" = mesmo domínio (/api/*) na Vercel; localhost local
+│   └── vercel.json      # Config antiga de deploy só do frontend (não usada no deploy único)
 ├── .github/workflows/
 │   └── automacoes-diarias.yml  # GitHub Action: motor de automações todo dia às 8h BRT
-├── Dockerfile           # API em container (python 3.11 slim, uvicorn, porta $PORT)
-├── render.yaml          # Blueprint do deploy da API no Render
+├── Dockerfile           # Referência p/ container (não usado no deploy Vercel)
+├── render.yaml          # NÃO USADO — Blueprint do Render, descartado: o Render
+│                        # pede cartão de crédito mesmo no plano grátis (ver Passo 3)
 ├── .dockerignore
 ├── tests/
 │   ├── test_importacao.py
@@ -137,13 +141,15 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 ## Como deixar funcional online (portfólio)
 
-O objetivo aqui não é só "rodar no meu PC": é deixar **banco real + API no ar + dashboard funcional + automações rodando sozinhas todo dia**, com links que dá para mandar para um recrutador. São 5 passos, nenhum deles pede cartão de crédito (planos gratuitos do Supabase, Render e Vercel).
+O objetivo aqui não é só "rodar no meu PC": é deixar **banco real + API no ar + dashboard funcional + automações rodando sozinhas todo dia**, com links que dá para mandar para um recrutador. São 4 passos, nenhum deles pede cartão de crédito (planos gratuitos do Supabase e da Vercel).
+
+> **Por que Vercel e não Render?** O Render pede cartão de crédito para criar o serviço, mesmo no plano grátis — por isso ele foi descartado. Na Vercel o plano Hobby não pede cartão, e o projeto inteiro (dashboard + API FastAPI serverless) sobe num projeto só, no mesmo domínio.
 
 ### Passo 1 — Banco real no Supabase
 1. Crie uma conta em [supabase.com](https://supabase.com) e crie um projeto (New project). Guarde a senha do banco que você criar.
 2. Dentro do projeto, abra **SQL Editor > New query**.
 3. Cole todo o conteúdo de `schema.sql` e clique em **Run** — isso cria as 5 tabelas, os índices e as views.
-4. Na mesma tela, cole todo o conteúdo de `seed.sql` e clique em **Run** — isso popula o banco com os 15 equipamentos de exemplo.
+4. Na mesma tela, cole todo o conteúdo de `seed.sql` e clique em **Run** — isso popula o banco com os 10 equipamentos de exemplo (o `seed.py` local tem 15, com datas de garantia relativas a hoje).
 5. Pegue a URL de conexão em **Project Settings > Database > Connection string > URI** (vai ser algo como `postgresql://postgres:SUA_SENHA@db.xxxxx.supabase.co:5432/postgres`). Guarde: é o `DATABASE_URL` usado nos próximos passos.
 
 ### Passo 2 — Código no GitHub
@@ -160,38 +166,31 @@ O objetivo aqui não é só "rodar no meu PC": é deixar **banco real + API no a
    ```
    O `.gitignore` já protege o `.env` e o banco local — só o código vai para o GitHub, nenhuma senha.
 
-### Passo 3 — API no ar no Render
-1. Crie uma conta em [render.com](https://render.com) e clique em **New > Blueprint**.
-2. Conecte o repositório `inventario-ti` do GitHub. O Render lê o `render.yaml` e cria o serviço `inventario-ti-api` sozinho (Python 3.11, `uvicorn app.main:app --host 0.0.0.0 --port $PORT`).
-3. Quando ele pedir o valor de `DATABASE_URL`, cole a URL do Supabase do Passo 1.
-4. Aguarde o deploy terminar. A API vai estar em algo como `https://inventario-ti-api.onrender.com` — anote essa URL.
-5. Teste no navegador: `https://inventario-ti-api.onrender.com/health` tem que responder `{"status": "ok"}` e `https://inventario-ti-api.onrender.com/docs` tem que abrir a documentação da API.
+### Passo 3 — Tudo num projeto só na Vercel (sem cartão)
+1. Crie uma conta em [vercel.com](https://vercel.com) e clique em **Add New > Project**. Importe o repositório `inventario-ti` do GitHub.
+2. **Root Directory: deixe a raiz do repositório** (não mude para `frontend/`). O `vercel.json` da raiz já faz o roteamento: `/api/*` vai para a função Python `api/index.py` (a API FastAPI) e `/` serve o dashboard de `frontend/index.html`. O dashboard chama a API pelo mesmo domínio (`/api/dashboard`), sem URL externa.
+3. Antes do deploy, configure a variável de ambiente: em **Environment Variables**, crie `DATABASE_URL` com a URL do Supabase do Passo 1 (a mesma `postgresql://...`). Sem ela, a API tentaria usar o SQLite local, que não existe na Vercel.
+4. Clique em **Deploy** e aguarde. A Vercel vai dar uma URL, por exemplo `https://inventario-ti.vercel.app` — esse é o link do portfólio, com dashboard e API juntos.
+5. Teste no navegador:
+   - `https://inventario-ti.vercel.app/api/health` tem que responder `{"status": "ok"}` (o mesmo vale para `/health`).
+   - `https://inventario-ti.vercel.app/api/dashboard` tem que devolver o JSON com os totais.
+   - `https://inventario-ti.vercel.app/docs` abre a documentação interativa da API.
+   - `https://inventario-ti.vercel.app/` abre o dashboard com os dados.
 
-> O plano gratuito do Render "dorme" sem uso: a primeira requisição depois de um tempo parado pode demorar ~1 minuto. É normal — depois disso a API responde rápido.
+> A primeira requisição depois de um tempo parado pode demorar alguns segundos (cold start da função serverless). É normal — depois disso a API responde rápido.
 
-### Passo 4 — Dashboard no ar na Vercel
-1. Antes de subir, aponte o dashboard para a API do Render: abra `frontend/config.js` e troque a URL pela do Passo 3, por exemplo:
-   ```js
-   window.API_URL = "https://inventario-ti-api.onrender.com";
-   ```
-   Sem trocar nada, o dashboard continua apontando para `http://localhost:8000` (modo local).
-2. Faça commit e push dessa troca (`git add frontend/config.js && git commit -m "Aponta dashboard para a API do Render" && git push`).
-3. Crie uma conta em [vercel.com](https://vercel.com) e clique em **Add New > Project**. Importe o repositório `inventario-ti`.
-4. Em **Root Directory**, selecione `frontend` (o dashboard é estático e vive nessa pasta) e clique em **Deploy**.
-5. A Vercel vai dar uma URL, por exemplo `https://inventario-ti.vercel.app` — esse é o link do portfólio.
-
-### Passo 5 — Automações rodando sozinhas todo dia
+### Passo 4 — Automações rodando sozinhas todo dia
 1. No GitHub, abra o repositório e vá em **Settings > Secrets and variables > Actions > New repository secret**.
 2. Crie o secret `DATABASE_URL` com a mesma URL do Supabase do Passo 1.
 3. Pronto: o workflow `.github/workflows/automacoes-diarias.yml` já está no repositório e roda **todo dia às 11h UTC (8h no horário de Brasília)** — ele instala o Python 3.11, roda `scripts/motor_automacoes.py` contra o banco do Supabase e publica os CSVs gerados como artifacts da execução.
 4. Para testar na hora, sem esperar o dia seguinte: vá em **Actions > Automações diárias — Inventário de TI > Run workflow**.
 
 ### Como testar se está funcional de verdade
-1. Abra a URL da Vercel: o dashboard tem que mostrar **15 equipamentos** e o valor total do patrimônio (**R$ 55.186,80** com o seed).
-2. Teste a API: abra `https://inventario-ti-api.onrender.com/docs` e crie um equipamento com `POST /api/equipamentos` — depois confira se ele aparece no dashboard.
+1. Abra a URL da Vercel: o dashboard tem que mostrar os equipamentos do seed (com o `seed.sql` já rodado no Supabase, **10 equipamentos** e valor total do patrimônio **R$ 41.491,80** — o `seed.py` local tem 15, R$ 55.186,80).
+2. Teste a API: abra `https://inventario-ti.vercel.app/docs` e crie um equipamento com `POST /api/equipamentos` — depois confira se ele aparece no dashboard.
 3. Confira no Supabase: em **Table Editor > equipamentos**, o equipamento criado tem que estar lá. Isso prova que o dashboard não está lendo dado fixo: está lendo o banco real.
 4. Confira a automação: depois da primeira execução da Action (manual ou agendada), abra a execução em **Actions**, baixe o artifact `relatorios-<id>` e veja os CSVs de alertas de garantia e de equipamentos parados gerados a partir do banco real.
-5. Se algo falhar, olhe nesta ordem: log do deploy no Render, `DATABASE_URL` nos secrets do GitHub e no Render, e a URL em `frontend/config.js`.
+5. Se algo falhar, olhe nesta ordem: log do deploy na Vercel, `DATABASE_URL` nas Environment Variables da Vercel e nos secrets do GitHub, e o `vercel.json` da raiz (ele é quem roteia `/api/*` para a função e `/` para o dashboard).
 
 ## Automações (detalhe)
 
@@ -240,6 +239,7 @@ python -m py_compile app/*.py scripts/*.py seed.py
 
 - Modelagem relacional real: FKs, constraints, índices e **views** — não só um CRUD solto
 - API REST com FastAPI + validação com Pydantic
+- Deploy num projeto só na Vercel (plano Hobby, sem cartão): dashboard estático + API FastAPI como Serverless Function (`api/index.py` + `vercel.json`), no mesmo domínio
 - O mesmo código roda em SQLite (dev) e PostgreSQL/Supabase (prod)
 - **Automações que resolvem trabalho manual repetitivo** — importação de planilha, alerta de garantia, verificação de parados, relatório mensal — com motor agendável e logs
 - Testes unitários e dados de exemplo realistas, pensados para a rotina de Suporte Técnico N1

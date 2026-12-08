@@ -1,0 +1,17 @@
+# render.yaml — deploy da API no Render (Blueprint)
+# Como usar: no Render, New > Blueprint e aponte para o repositório no GitHub.
+# O Render lê este arquivo, cria o serviço e pede o valor de DATABASE_URL
+# (a URL do PostgreSQL do Supabase — veja o README, seção
+# "Como deixar funcional online (portfólio)").
+services:
+  - type: web
+    name: inventario-ti-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: DATABASE_URL
+        sync: false

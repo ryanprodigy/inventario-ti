@@ -1,0 +1,16 @@
+tipo,marca,modelo,numero_patrimonio,serial,usuario_email,setor,status,data_compra,garantia_ate,valor_compra,observacoes
+notebook,Dell,Latitude 3440,TI-0001,DL3440BR001,ana.souza@empresa.com.br,TI,em_uso,2024-03-10,2027-03-10,4899.90,Notebook da analista de suporte
+notebook,Lenovo,ThinkPad E14,TI-0002,LNVE14BR002,carlos.mendes@empresa.com.br,TI,em_uso,2024-05-22,2027-05-22,5299.00,
+monitor,Samsung,Smart Monitor M5 27",TI-0003,SMM527BR003,,TI,estoque,2024-06-15,2026-12-20,1299.00,Reserva - garantia vencendo
+monitor,LG,UltraWide 29",TI-0004,LGUW29BR004,mariana.lima@empresa.com.br,Financeiro,em_uso,2023-11-08,2026-12-28,1599.90,
+pc,HP,ProDesk 400 G7,TI-0005,HPPD400BR005,joao.pereira@empresa.com.br,Operações,em_uso,2023-08-01,2026-12-15,3499.00,Garantia vencida - avaliar renovação
+impressora,HP,LaserJet Pro M404,TI-0006,HPLJ404BR006,,TI,em_uso,2023-02-14,2026-12-31,1899.00,Impressora do setor de TI
+celular,Samsung,Galaxy A54,TI-0007,SMGA54BR007,pedro.almeida@empresa.com.br,Comercial,em_uso,2024-01-20,2027-01-20,1799.00,Celular corporativo
+notebook,Dell,Vostro 3520,TI-0008,DLV3520BR008,,TI,manutencao,2023-09-12,2026-12-10,3999.00,Em manutenção - troca de SSD
+monitor,Dell,P2422H 24",TI-0009,DLP2422BR009,ana.souza@empresa.com.br,TI,em_uso,2024-04-05,2027-04-05,1099.00,
+servidor,Dell,PowerEdge T150,TI-0010,DLPET150BR010,,TI,em_uso,2023-05-30,2028-05-30,12999.00,Servidor de arquivos
+tablet,Samsung,Galaxy Tab A8,TI-0011,SMGTA8BR011,,RH,estoque,2024-07-19,2027-07-19,1199.00,Reserva para treinamentos
+impressora,Epson,EcoTank L3250,TI-0012,EPETL3250BR012,,Financeiro,em_uso,2024-02-02,2027-02-02,1399.00,
+pc,Lenovo,ThinkCentre M70s,TI-0013,LNVM70SBR013,fernanda.costa@empresa.com.br,RH,em_uso,2024-08-25,2027-08-25,4199.00,
+notebook,Apple,MacBook Air M2,TI-0014,APMBA2BR014,,TI,em_uso,2024-10-01,2027-10-01,9499.00,Design - licença Adobe
+periferico,Logitech,MX Master 3S,TI-0015,LGMM3SBR015,,TI,estoque,2024-11-11,2027-11-11,499.00,

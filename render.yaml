@@ -1,8 +1,7 @@
-# render.yaml — deploy da API no Render (Blueprint)
-# Como usar: no Render, New > Blueprint e aponte para o repositório no GitHub.
-# O Render lê este arquivo, cria o serviço e pede o valor de DATABASE_URL
-# (a URL do PostgreSQL do Supabase — veja o README, seção
-# "Como deixar funcional online (portfólio)").
+# render.yaml — NÃO USADO. Blueprint do deploy da API no Render.
+# O Render foi descartado: ele pede cartão de crédito mesmo no plano
+# grátis. O deploy do projeto é na Vercel (ver README, "Como deixar
+# funcional online"). Arquivo mantido só como referência histórica.
 services:
   - type: web
     name: inventario-ti-api

@@ -28,11 +28,24 @@ app.add_middleware(
 
 @app.on_event("startup")
 def _startup():
-    criar_tabelas()
+    # Na Vercel (serverless, filesystem só de leitura) sem DATABASE_URL,
+    # criar o SQLite local falharia e derrubaria a função inteira.
+    # A criação das tabelas é importante, mas não pode impedir a API de
+    # responder — sem banco, os endpoints retornam o erro do banco.
+    try:
+        criar_tabelas()
+    except Exception as exc:  # noqa: BLE001 - startup não pode derrubar a API
+        print(f"Aviso: não foi possível criar as tabelas na inicialização: {exc}")
 
 
 @app.get("/health")
 def health():
+    return {"status": "ok"}
+
+
+@app.get("/api/health")
+def health_api():
+    """Mesmo health check, sob o prefixo /api — usado no deploy Vercel."""
     return {"status": "ok"}
 
 

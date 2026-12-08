@@ -1,0 +1,13 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+sqlalchemy>=2.0
+pydantic>=2.6
+email-validator>=2.0  # exigido pelo EmailStr do Pydantic (campo email de usuários)
+python-dotenv>=1.0
+pandas>=2.2
+openpyxl>=3.1
+# Testes: só biblioteca padrão (unittest) — sem dependência extra.
+# Driver PostgreSQL (psycopg v3) — usado quando DATABASE_URL aponta
+# para o Supabase/Render. O app/database.py ajusta sozinho o prefixo
+# postgresql:// para postgresql+psycopg://.
+psycopg[binary]>=3.1

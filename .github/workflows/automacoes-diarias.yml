@@ -1,0 +1,48 @@
+# Automações diárias — GitHub Actions
+# Roda o motor de automações todo dia às 11h UTC (8h no horário de Brasília)
+# e publica os CSVs gerados (alertas de garantia, parados, relatório mensal)
+# como artifacts da execução. Não commita nada no repositório.
+#
+# Para ativar: no GitHub, vá em Settings > Secrets and variables > Actions
+# e crie o secret DATABASE_URL com a URL do PostgreSQL do Supabase.
+# Para testar na hora, sem esperar o dia seguinte: aba Actions >
+# "Automações diárias — Inventário de TI" > Run workflow.
+name: Automações diárias — Inventário de TI
+
+on:
+  schedule:
+    - cron: "0 11 * * *" # todo dia, 11h UTC = 8h BRT
+  workflow_dispatch: {} # permite rodar manualmente pela aba Actions
+
+permissions:
+  contents: read
+
+jobs:
+  automacoes:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Rodar o motor de automações
+        run: python scripts/motor_automacoes.py
+
+      - name: Publicar os relatórios gerados
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-${{ github.run_id }}
+          path: |
+            relatorios/*.csv
+            relatorios/automacoes.log
+          retention-days: 30
+          if-no-files-found: warn

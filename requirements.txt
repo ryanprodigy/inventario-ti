@@ -1,4 +1,4 @@
-fastapi>=0.110
+fastapi>=0.118  # app.frontend() (dashboard estático) exige FastAPI >= 0.118
 uvicorn[standard]>=0.29
 sqlalchemy>=2.0
 pydantic>=2.6
@@ -11,3 +11,6 @@ openpyxl>=3.1
 # para o Supabase/Render. O app/database.py ajusta sozinho o prefixo
 # postgresql:// para postgresql+psycopg://.
 psycopg[binary]>=3.1
+# Vitrine ao vivo no Streamlit Cloud (deploy mais simples, sem cartão
+# e sem roteamento — ver "Versão ao vivo (Streamlit Cloud)" no README).
+streamlit>=1.39

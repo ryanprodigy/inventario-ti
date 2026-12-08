@@ -54,11 +54,13 @@ No Windows, use o Agendador de Tarefas com o mesmo comando.
 
 ```
 inventario-ti/
-├── api/
-│   └── index.py         # Entrypoint serverless da Vercel: importa a app FastAPI
-├── vercel.json          # Deploy num projeto só: /api/* -> api/index.py, / -> frontend/
+├── vercel.json          # Só o timeout da função (app/main.py): NÃO tem
+│                        # rewrites — o roteamento é o nativo do FastAPI
+│                        # na Vercel (ver "Por que não há rewrites" no Passo 3)
 ├── app/
-│   ├── main.py          # API FastAPI: CRUD + filtros + dashboard
+│   ├── main.py          # API FastAPI: CRUD + filtros + dashboard + frontend
+│   ├── middleware_vercel.py  # Rede de segurança: restaura o caminho
+│   │                     # original se a Vercel entregar um caminho reescrito
 │   ├── models.py        # Modelos SQLAlchemy (tabelas)
 │   ├── schemas.py       # Schemas Pydantic (entrada/saída da API)
 │   └── database.py      # Conexão (DATABASE_URL, SQLite por padrão)
@@ -72,8 +74,7 @@ inventario-ti/
 │   └── exemplo_equipamentos.csv  # ~15 equipamentos para testar a importação
 ├── frontend/
 │   ├── index.html       # Dashboard (consome a API) com os 3 pilares em destaque
-│   ├── config.js        # URL da API: "" = mesmo domínio (/api/*) na Vercel; localhost local
-│   └── vercel.json      # Config antiga de deploy só do frontend (não usada no deploy único)
+│   └── config.js        # URL da API: "" = mesmo domínio (/api/*) na Vercel; localhost local
 ├── .github/workflows/
 │   └── automacoes-diarias.yml  # GitHub Action: motor de automações todo dia às 8h BRT
 ├── Dockerfile           # Referência p/ container (não usado no deploy Vercel)
@@ -83,7 +84,9 @@ inventario-ti/
 ├── tests/
 │   ├── test_importacao.py
 │   ├── test_alertas.py
-│   └── test_parados.py
+│   ├── test_parados.py
+│   └── test_vercel_routing.py  # Roteamento na Vercel: caminhos originais,
+│                              # caminhos reescritos e dashboard estático
 ├── schema.sql           # DDL PostgreSQL (tabelas, FKs, índices, constraints, views)
 ├── seed.sql             # Dados fictícios (empresa brasileira)
 ├── seed.py              # Seed via ORM, com datas relativas a hoje (recomendado p/ demo)
@@ -165,6 +168,14 @@ O objetivo aqui não é só "rodar no meu PC": é deixar **banco real + API no a
    git push -u origin main
    ```
    O `.gitignore` já protege o `.env` e o banco local — só o código vai para o GitHub, nenhuma senha.
+
+### Versão ao vivo (Streamlit Cloud) — a mais fácil (recomendada)
+O app `streamlit_app.py` é a mesma vitrine (dashboard + busca + cadastro) lendo o **mesmo banco Supabase** — sem servidor, sem roteamento, sem cartão:
+1. Abra https://share.streamlit.io, conecte o GitHub e escolha o repositório `ryanprodigy/inventario-ti`, branch `main`, arquivo `streamlit_app.py`.
+2. Em **Advanced settings > Secrets**, cole: `DATABASE_URL = "postgresql://postgres:SUA_SENHA@aws-1-us-east-2.pooler.supabase.com:6543/postgres"` (a mesma URL do Supabase do Passo 1).
+3. Clique em **Deploy** — o Streamlit dá uma URL pública (ex.: `https://inventario-ti.streamlit.app`). Teste: o dashboard tem que mostrar os 10 equipamentos do Supabase (R$ 41.491,80) e um equipamento cadastrado no formulário tem que aparecer no Supabase em **Table Editor > equipamentos**.
+
+> Local: `pip install -r requirements.txt` e `streamlit run streamlit_app.py` (sem `DATABASE_URL`, usa o SQLite local com `python seed.py`).
 
 ### Passo 3 — Tudo num projeto só na Vercel (sem cartão)
 1. Crie uma conta em [vercel.com](https://vercel.com) e clique em **Add New > Project**. Importe o repositório `inventario-ti` do GitHub.

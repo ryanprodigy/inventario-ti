@@ -3,130 +3,281 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Inventário de TI — Python · Automação · Banco de Dados | Ryan Araújo</title>
+<title>Inventário de TI</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f4f6f8; color: #1c2530; line-height: 1.5; }
-  header { background: #0f2a43; color: #fff; padding: 28px 20px; }
-  header .wrap, main { max-width: 1080px; margin: 0 auto; }
-  header h1 { font-size: 26px; letter-spacing: -.5px; }
-  header h1 span { color: #4cc2ff; }
-  header p { opacity: .85; margin-top: 6px; max-width: 720px; }
-  .pilares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
-  .pilar { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 12px 14px; }
-  .pilar strong { display: block; font-size: 14px; margin-bottom: 2px; }
-  .pilar small { opacity: .85; font-size: 12.5px; }
-  main { padding: 20px; }
-  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
-  .card { background: #fff; border: 1px solid #e2e8ef; border-radius: 12px; padding: 16px; }
-  .card .num { font-size: 30px; font-weight: 700; }
-  .card .rotulo { color: #5b6b7c; font-size: 13px; }
-  .card.alerta .num { color: #b3261e; }
-  section { background: #fff; border: 1px solid #e2e8ef; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
-  h2 { font-size: 17px; margin-bottom: 10px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eef1f4; }
-  th { color: #5b6b7c; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
-  .tag { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 12px; background: #e8f1f8; }
-  .tag.vencida { background: #fdecea; color: #b3261e; }
-  .tag.urgente { background: #fff3e0; color: #8a5200; }
-  #status { color: #5b6b7c; font-size: 13px; margin-bottom: 12px; }
-  #status.erro { color: #b3261e; }
-  footer { text-align: center; color: #5b6b7c; font-size: 13px; padding: 0 20px 28px; }
-  @media (max-width: 720px) { .pilares, .cards { grid-template-columns: 1fr 1fr; } }
+  body { font-family: "Source Sans Pro", system-ui, -apple-system, "Segoe UI", sans-serif; background: #ffffff; color: #31333f; line-height: 1.5; }
+  main { max-width: 1240px; margin: 0 auto; padding: 2.5rem 3rem 4rem; }
+  h1 { font-size: 2.6rem; font-weight: 700; letter-spacing: -.5px; }
+  .caption { color: #808495; font-size: .875rem; margin: .25rem 0 1.5rem; }
+  h2 { font-size: 1.5rem; font-weight: 600; margin: 1.75rem 0 .75rem; }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .metric label { font-size: .875rem; color: #31333f; display: block; }
+  .metric .value { font-size: 2rem; font-weight: 600; line-height: 1.2; }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .chart { display: flex; align-items: flex-end; gap: 1.25rem; height: 220px; border-bottom: 1px solid #e6e6e9; padding: 0 .5rem; }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bar { width: 100%; max-width: 72px; background: #0068c9; border-radius: 3px 3px 0 0; min-height: 3px; }
+  .bar-num { font-size: .8rem; color: #555; margin-bottom: 4px; }
+  .chart-labels { display: flex; gap: 1.25rem; padding: .4rem .5rem 0; }
+  .chart-labels span { flex: 1; text-align: center; font-size: .8rem; color: #555; }
+  label.field { display: block; font-size: .875rem; margin-bottom: .35rem; }
+  input, select, textarea { width: 100%; padding: .55rem .75rem; border: 1px solid #d5d5d8; border-radius: .5rem; background: #f0f2f6; font: inherit; font-size: .95rem; color: #31333f; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #ff4b4b; outline-offset: 0; border-color: transparent; background: #fff; }
+  .filtros { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .table-wrap { overflow-x: auto; border: 1px solid #e6e6e9; border-radius: .5rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th { text-align: left; background: #fafafa; padding: .55rem .75rem; font-weight: 600; border-bottom: 1px solid #e6e6e9; white-space: nowrap; }
+  td { padding: .5rem .75rem; border-bottom: 1px solid #f0f0f2; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  form .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  form .campo { margin-bottom: 1rem; }
+  button { background: #fff; border: 1px solid #d5d5d8; border-radius: .5rem; padding: .5rem 1.1rem; font: inherit; font-size: .95rem; cursor: pointer; color: #31333f; }
+  button:hover { border-color: #ff4b4b; color: #ff4b4b; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .msg { border-radius: .5rem; padding: .85rem 1rem; margin: 1rem 0; font-size: .95rem; display: none; }
+  .msg.ok { background: #e6f4ea; color: #137333; display: block; }
+  .msg.erro { background: #fce8e6; color: #a50e0e; display: block; }
+  .msg.info { background: #e8f0fe; color: #174ea6; display: block; }
+  hr { border: none; border-top: 1px solid #e6e6e9; margin: 2rem 0 1rem; }
+  footer { color: #808495; font-size: .8rem; }
+  #status { color: #808495; font-size: .875rem; }
+  @media (max-width: 800px) {
+    main { padding: 1.5rem 1rem 3rem; }
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .charts, form .cols { grid-template-columns: 1fr; }
+    h1 { font-size: 2rem; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1>Inventário de TI <span>— Python · Automação · Banco de Dados</span></h1>
-    <p>Ryan Araújo · Sistemas de Informação — controle de patrimônio de TI com API, banco SQL e automações diárias.</p>
-    <div class="pilares">
-      <div class="pilar"><strong>🐍 Python</strong><small>Backend FastAPI + scripts de automação separados e testáveis.</small></div>
-      <div class="pilar"><strong>⚙️ Automação</strong><small>Motor diário: alertas de garantia, parados, importação de planilha e relatório mensal.</small></div>
-      <div class="pilar"><strong>🗄️ Banco de Dados</strong><small>PostgreSQL modelado com FKs, constraints, índices e views de dashboard.</small></div>
-    </div>
-  </div>
-</header>
-
 <main>
+  <h1>💻 Inventário de TI</h1>
+  <p class="caption">Python · Automação · Banco de Dados — Ryan Araújo | Banco: Supabase (PostgreSQL)</p>
   <p id="status">Carregando dados da API…</p>
 
-  <div class="cards">
-    <div class="card"><div class="num" id="total">—</div><div class="rotulo">Equipamentos</div></div>
-    <div class="card"><div class="num" id="valor">—</div><div class="rotulo">Valor total do patrimônio</div></div>
-    <div class="card alerta"><div class="num" id="garantias">—</div><div class="rotulo">Garantias vencendo (30 dias)</div></div>
-    <div class="card"><div class="num" id="manutencoes">—</div><div class="rotulo">Manutenções abertas</div></div>
+  <div class="metrics">
+    <div class="metric"><label>Equipamentos</label><div class="value" id="m-total">—</div></div>
+    <div class="metric"><label>Valor total do patrimônio</label><div class="value" id="m-valor">—</div></div>
+    <div class="metric"><label>Em uso</label><div class="value" id="m-emuso">—</div></div>
+    <div class="metric"><label>Garantias vencendo em 30 dias</label><div class="value" id="m-garantias">—</div></div>
   </div>
 
-  <section>
-    <h2>⚠️ Garantias vencendo</h2>
-    <table><thead><tr><th>Patrimônio</th><th>Equipamento</th><th>Garantia até</th><th>Dias restantes</th></tr></thead>
-    <tbody id="tabela-garantias"><tr><td colspan="4">Carregando…</td></tr></tbody></table>
-  </section>
+  <div class="charts">
+    <div>
+      <h2>Por setor</h2>
+      <div class="chart" id="chart-setor"></div>
+      <div class="chart-labels" id="labels-setor"></div>
+    </div>
+    <div>
+      <h2>Por status</h2>
+      <div class="chart" id="chart-status"></div>
+      <div class="chart-labels" id="labels-status"></div>
+    </div>
+  </div>
 
-  <section>
-    <h2>🖥️ Equipamentos</h2>
-    <table><thead><tr><th>Patrimônio</th><th>Tipo</th><th>Marca / Modelo</th><th>Status</th><th>Garantia até</th></tr></thead>
-    <tbody id="tabela-equipamentos"><tr><td colspan="5">Carregando…</td></tr></tbody></table>
-  </section>
+  <h2>Equipamentos</h2>
+  <div class="filtros">
+    <div>
+      <label class="field" for="busca">🔍 Buscar por nome, patrimônio ou setor</label>
+      <input id="busca" type="text" placeholder="Ex.: TI-0001, Dell, Latitude...">
+    </div>
+    <div>
+      <label class="field" for="filtro-status">Filtrar por status</label>
+      <select id="filtro-status">
+        <option>Todos</option><option>Em uso</option><option>Em estoque</option>
+        <option>Em manutenção</option><option>Baixado</option>
+      </select>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Patrimônio</th><th>Tipo</th><th>Marca</th><th>Modelo</th><th>Setor</th>
+        <th>Responsável</th><th>Status</th><th>Valor (R$)</th><th>Garantia até</th>
+      </tr></thead>
+      <tbody id="tabela"><tr><td colspan="9">Carregando…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="msg" id="msg-tabela"></div>
 
-  <section>
-    <h2>🔎 Equipamentos parados / sem responsável</h2>
-    <p style="color:#5b6b7c;font-size:13px;margin-bottom:10px">Em estoque há 90+ dias ou em uso sem responsável — mesma regra da automação <code>scripts/verificar_parados.py</code>.</p>
-    <table><thead><tr><th>Patrimônio</th><th>Equipamento</th><th>Status</th></tr></thead>
-    <tbody id="tabela-parados"><tr><td colspan="3">Carregando…</td></tr></tbody></table>
-  </section>
+  <h2>Cadastrar novo equipamento</h2>
+  <form id="form-cadastro">
+    <div class="cols">
+      <div>
+        <div class="campo"><label class="field" for="f-patrimonio">Patrimônio *</label>
+          <input id="f-patrimonio" placeholder="Ex.: TI-0016"></div>
+        <div class="campo"><label class="field" for="f-marca">Marca *</label>
+          <input id="f-marca" placeholder="Ex.: Dell"></div>
+        <div class="campo"><label class="field" for="f-modelo">Modelo / nome *</label>
+          <input id="f-modelo" placeholder="Ex.: Latitude 3440"></div>
+        <div class="campo"><label class="field" for="f-tipo">Tipo *</label>
+          <select id="f-tipo">
+            <option>pc</option><option>notebook</option><option>monitor</option>
+            <option>impressora</option><option>celular</option><option>tablet</option>
+            <option>servidor</option><option>periferico</option><option>outro</option>
+          </select></div>
+        <div class="campo"><label class="field" for="f-serial">Serial</label>
+          <input id="f-serial" placeholder="Opcional"></div>
+      </div>
+      <div>
+        <div class="campo"><label class="field" for="f-setor">Setor</label>
+          <select id="f-setor"><option value="">—</option></select></div>
+        <div class="campo"><label class="field" for="f-responsavel">Responsável</label>
+          <select id="f-responsavel"><option value="">—</option></select></div>
+        <div class="campo"><label class="field" for="f-status">Status</label>
+          <select id="f-status">
+            <option value="em_uso">Em uso</option><option value="estoque">Em estoque</option>
+            <option value="manutencao">Em manutenção</option><option value="baixado">Baixado</option>
+          </select></div>
+        <div class="campo"><label class="field" for="f-valor">Valor de compra (R$)</label>
+          <input id="f-valor" type="number" min="0" step="0.01" value="0"></div>
+        <div class="campo"><label class="field" for="f-data-compra">Data da compra</label>
+          <input id="f-data-compra" type="date"></div>
+        <div class="campo"><label class="field" for="f-garantia">Garantia até</label>
+          <input id="f-garantia" type="date"></div>
+      </div>
+    </div>
+    <div class="campo"><label class="field" for="f-observacoes">Observações</label>
+      <textarea id="f-observacoes" placeholder="Opcional" rows="3"></textarea></div>
+    <button type="submit" id="btn-salvar">Salvar equipamento</button>
+  </form>
+  <div class="msg" id="msg-form"></div>
+
+  <hr>
+  <footer>Dados de exemplo: empresa fictícia (10 equipamentos no Supabase). Dashboard servido pela API FastAPI do projeto, hospedado na Vercel — sempre disponível, sem hibernação.</footer>
 </main>
-
-<footer>Inventário de TI — Python · Automação · Banco de Dados · Ryan Araújo · API em <code id="api-url">/docs</code></footer>
 
 <script src="config.js"></script>
 <script>
-// URL da API: vem de frontend/config.js (window.API_URL).
-// - window.API_URL com valor (ex: "https://sua-api.exemplo.com") -> usa ele.
-// - Na Vercel, API_URL é "" e a página está num host http(s) que não é
-//   localhost -> usa "" (URLs relativas, mesmo domínio, /api/*).
-// - Local (arquivo ou localhost) -> http://localhost:8000 (uvicorn).
 const API = (() => {
   if (typeof window.API_URL === "string" && window.API_URL) return window.API_URL.replace(/\/$/, "");
   if (window.location.protocol.startsWith("http") && !/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)) return "";
   return "http://localhost:8000";
 })();
-const BRL = v => (v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const STATUS_LABEL = { em_uso: "Em uso", estoque: "Em estoque", manutencao: "Em manutenção", baixado: "Baixado" };
+const BRL = v => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let equipamentos = [], setores = [], usuarios = [];
+
+function grafico(elChart, elLabels, itens) {
+  const max = Math.max(...itens.map(i => i.total), 1);
+  document.getElementById(elChart).innerHTML = itens.map(i =>
+    `<div class="bar-wrap"><div class="bar-num">${i.total}</div><div class="bar" style="height:${Math.max(i.total / max * 88, 2)}%"></div></div>`).join("");
+  document.getElementById(elLabels).innerHTML = itens.map(i => `<span>${esc(i.nome)}</span>`).join("");
+}
+
+function renderTabela() {
+  const busca = document.getElementById("busca").value.trim().toLowerCase();
+  const filtro = document.getElementById("filtro-status").value;
+  const nomeSetor = id => (setores.find(s => s.id === id) || {}).nome || "—";
+  const nomeUsuario = id => (usuarios.find(u => u.id === id) || {}).nome || "—";
+  let filtrados = equipamentos;
+  if (busca) filtrados = filtrados.filter(e =>
+    e.numero_patrimonio.toLowerCase().includes(busca) ||
+    e.marca.toLowerCase().includes(busca) ||
+    e.modelo.toLowerCase().includes(busca) ||
+    nomeSetor(e.setor_id).toLowerCase().includes(busca));
+  if (filtro !== "Todos") filtrados = filtrados.filter(e => STATUS_LABEL[e.status] === filtro);
+
+  const msg = document.getElementById("msg-tabela");
+  if (!filtrados.length) {
+    document.getElementById("tabela").innerHTML = "";
+    msg.className = "msg info"; msg.textContent = "Nenhum equipamento encontrado com esses filtros.";
+    return;
+  }
+  msg.className = "msg"; msg.textContent = "";
+  document.getElementById("tabela").innerHTML = filtrados.map(e => `<tr>
+    <td>${esc(e.numero_patrimonio)}</td><td>${esc(e.tipo)}</td><td>${esc(e.marca)}</td>
+    <td>${esc(e.modelo)}</td><td>${esc(nomeSetor(e.setor_id))}</td><td>${esc(nomeUsuario(e.usuario_id))}</td>
+    <td>${esc(STATUS_LABEL[e.status] || e.status)}</td><td>${BRL(e.valor_compra)}</td>
+    <td>${esc(e.garantia_ate) || "—"}</td></tr>`).join("");
+}
 
 async function carregar() {
   const statusEl = document.getElementById("status");
   try {
-    const [dash, equips, parados] = await Promise.all([
+    const [dash, equips, sets, users] = await Promise.all([
       fetch(API + "/api/dashboard").then(r => r.json()),
       fetch(API + "/api/equipamentos").then(r => r.json()),
-      fetch(API + "/api/dashboard/parados").then(r => r.json()),
+      fetch(API + "/api/setores").then(r => r.json()),
+      fetch(API + "/api/usuarios").then(r => r.json()),
     ]);
-    statusEl.textContent = "Dados ao vivo da API FastAPI.";
-    document.getElementById("api-url").textContent = API + "/docs";
-    document.getElementById("total").textContent = dash.total_equipamentos;
-    document.getElementById("valor").textContent = BRL(dash.valor_total_patrimonio);
-    document.getElementById("garantias").textContent = dash.garantias_vencendo_30d;
-    document.getElementById("manutencoes").textContent = dash.manutencoes_abertas;
-
-    document.getElementById("tabela-garantias").innerHTML = dash.garantias_vencendo.length
-      ? dash.garantias_vencendo.map(g => `<tr><td>${esc(g.numero_patrimonio)}</td><td>${esc(g.marca)} ${esc(g.modelo)}</td><td>${esc(g.garantia_ate)}</td><td><span class="tag ${g.dias_restantes < 0 ? "vencida" : g.dias_restantes <= 7 ? "urgente" : ""}">${g.dias_restantes < 0 ? "vencida há " + Math.abs(g.dias_restantes) + "d" : g.dias_restantes + " dias"}</span></td></tr>`).join("")
-      : `<tr><td colspan="4">Nenhuma garantia vencendo nos próximos 30 dias. 🎉</td></tr>`;
-
-    document.getElementById("tabela-equipamentos").innerHTML = equips.map(e =>
-      `<tr><td>${esc(e.numero_patrimonio)}</td><td>${esc(e.tipo)}</td><td>${esc(e.marca)} ${esc(e.modelo)}</td><td><span class="tag">${esc(e.status)}</span></td><td>${esc(e.garantia_ate) || "—"}</td></tr>`).join("");
-
-    document.getElementById("tabela-parados").innerHTML = parados.length
-      ? parados.map(e => `<tr><td>${esc(e.numero_patrimonio)}</td><td>${esc(e.marca)} ${esc(e.modelo)}</td><td><span class="tag">${esc(e.status)}</span></td></tr>`).join("")
-      : `<tr><td colspan="3">Nenhum equipamento parado ou sem responsável. 🎉</td></tr>`;
+    equipamentos = equips; setores = sets; usuarios = users;
+    statusEl.textContent = "";
+    document.getElementById("m-total").textContent = dash.total_equipamentos;
+    document.getElementById("m-valor").textContent = BRL(dash.valor_total_patrimonio);
+    document.getElementById("m-emuso").textContent = dash.por_status.em_uso || 0;
+    document.getElementById("m-garantias").textContent = dash.garantias_vencendo_30d;
+    grafico("chart-setor", "labels-setor", dash.por_setor.map(s => ({ nome: s.setor, total: s.total })));
+    grafico("chart-status", "labels-status",
+      Object.entries(dash.por_status).map(([k, v]) => ({ nome: STATUS_LABEL[k] || k, total: v })));
+    document.getElementById("f-setor").innerHTML = `<option value="">—</option>` +
+      setores.map(s => `<option value="${s.id}">${esc(s.nome)}</option>`).join("");
+    document.getElementById("f-responsavel").innerHTML = `<option value="">—</option>` +
+      usuarios.map(u => `<option value="${u.id}">${esc(u.nome)}</option>`).join("");
+    renderTabela();
   } catch (err) {
-    statusEl.textContent = "API offline — local: suba a API com uvicorn app.main:app --reload (depois rode python seed.py). Na Vercel: confira a DATABASE_URL nas Environment Variables do projeto.";
-    statusEl.classList.add("erro");
-    document.querySelectorAll("tbody").forEach(t => t.innerHTML = `<tr><td colspan="5">Sem dados — API offline.</td></tr>`);
+    statusEl.textContent = "Não consegui conectar à API. Tente recarregar a página em alguns segundos.";
   }
 }
+
+document.getElementById("busca").addEventListener("input", renderTabela);
+document.getElementById("filtro-status").addEventListener("change", renderTabela);
+
+document.getElementById("form-cadastro").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const msg = document.getElementById("msg-form");
+  const btn = document.getElementById("btn-salvar");
+  const patrimonio = document.getElementById("f-patrimonio").value.trim();
+  const marca = document.getElementById("f-marca").value.trim();
+  const modelo = document.getElementById("f-modelo").value.trim();
+  if (!patrimonio || !marca || !modelo) {
+    msg.className = "msg erro"; msg.textContent = "Preencha patrimônio, marca e modelo.";
+    return;
+  }
+  const payload = {
+    numero_patrimonio: patrimonio.toUpperCase(),
+    marca, modelo,
+    tipo: document.getElementById("f-tipo").value,
+    serial: document.getElementById("f-serial").value.trim() || null,
+    setor_id: document.getElementById("f-setor").value ? Number(document.getElementById("f-setor").value) : null,
+    usuario_id: document.getElementById("f-responsavel").value ? Number(document.getElementById("f-responsavel").value) : null,
+    status: document.getElementById("f-status").value,
+    valor_compra: document.getElementById("f-valor").value || "0",
+    data_compra: document.getElementById("f-data-compra").value || null,
+    garantia_ate: document.getElementById("f-garantia").value || null,
+    observacoes: document.getElementById("f-observacoes").value.trim() || null,
+  };
+  btn.disabled = true;
+  try {
+    const resp = await fetch(API + "/api/equipamentos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (resp.status === 201) {
+      msg.className = "msg ok";
+      msg.textContent = `Equipamento ${payload.numero_patrimonio} salvo no banco! ✅`;
+      ev.target.reset();
+      document.getElementById("f-valor").value = "0";
+      await carregar();
+    } else if (resp.status === 409) {
+      msg.className = "msg erro";
+      msg.textContent = "Já existe um equipamento com esse patrimônio ou serial.";
+    } else {
+      const detalhe = await resp.json().catch(() => ({}));
+      msg.className = "msg erro";
+      msg.textContent = "Erro ao salvar: " + (detalhe.detail ? JSON.stringify(detalhe.detail) : resp.status);
+    }
+  } catch (err) {
+    msg.className = "msg erro"; msg.textContent = "Erro ao salvar: API inacessível.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 carregar();
 </script>
 </body>

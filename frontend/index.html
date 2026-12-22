@@ -17,7 +17,7 @@
   .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
   .chart { display: flex; align-items: flex-end; gap: 1.25rem; height: 220px; border-bottom: 1px solid #e6e6e9; padding: 0 .5rem; }
   .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-  .bar { width: 100%; max-width: 72px; background: #0068c9; border-radius: 3px 3px 0 0; min-height: 3px; }
+  .bar { width: 100%; max-width: 72px; background: #0068c9; border-radius: 3px 3px 0 0; min-height: 3px; transition: height .6s ease; }
   .bar-num { font-size: .8rem; color: #555; margin-bottom: 4px; }
   .chart-labels { display: flex; gap: 1.25rem; padding: .4rem .5rem 0; }
   .chart-labels span { flex: 1; text-align: center; font-size: .8rem; color: #555; }
@@ -180,6 +180,19 @@ function renderTabela() {
     e.modelo.toLowerCase().includes(busca) ||
     nomeSetor(e.setor_id).toLowerCase().includes(busca));
   if (filtro !== "Todos") filtrados = filtrados.filter(e => STATUS_LABEL[e.status] === filtro);
+
+  // Indicadores e gráficos acompanham o filtro, igual ao comportamento esperado do dashboard
+  const limite = new Date(); limite.setDate(limite.getDate() + 30);
+  document.getElementById("m-total").textContent = filtrados.length;
+  document.getElementById("m-valor").textContent = BRL(filtrados.reduce((s, e) => s + (Number(e.valor_compra) || 0), 0));
+  document.getElementById("m-emuso").textContent = filtrados.filter(e => e.status === "em_uso").length;
+  document.getElementById("m-garantias").textContent = filtrados.filter(e =>
+    e.garantia_ate && new Date(e.garantia_ate) <= limite && e.status !== "baixado").length;
+  const agrupar = chave => Object.entries(filtrados.reduce((acc, e) => {
+    const k = chave(e); acc[k] = (acc[k] || 0) + 1; return acc;
+  }, {})).map(([nome, total]) => ({ nome, total }));
+  grafico("chart-setor", "labels-setor", agrupar(e => nomeSetor(e.setor_id)));
+  grafico("chart-status", "labels-status", agrupar(e => STATUS_LABEL[e.status] || e.status));
 
   const msg = document.getElementById("msg-tabela");
   if (!filtrados.length) {

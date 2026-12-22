@@ -5,11 +5,9 @@ Docs:  http://localhost:8000/docs
 """
 from datetime import date, timedelta
 from decimal import Decimal
-from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -293,12 +291,3 @@ def garantias_vencendo(dias: int = 30, db: Session = Depends(get_db)):
         .all()
     )
 
-
-# Dashboard estático servido pela própria API, no mesmo domínio:
-# "/" abre frontend/index.html e "/config.js" vem da mesma pasta.
-# O mount fica por último para as rotas /api/* e /docs terem prioridade.
-# Na Vercel, o preset FastAPI detecta app/main.py e roteia tudo para cá,
-# sem rewrites no vercel.json (rewrites quebravam o caminho original).
-_FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
-if _FRONTEND_DIR.is_dir():
-    app.mount("/", StaticFiles(directory=str(_FRONTEND_DIR), html=True), name="frontend")
